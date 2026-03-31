@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>الخصم</title>
+<link rel="icon" href="food.png">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Great+Vibes&family=Vazirmatn:wght@100..900&display=swap" rel="stylesheet">
+
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  direction:rtl;
+  background:#d8d8d8;
+  display:flex;
+  height:100vh;
+}
+
+
+
+*{
+    font-family: "Vazirmatn", sans-serif;
+
+}
+/* نفس شكل صفحة المنيو */
+.orders-panel{
+  width:27%;
+  background:#fff;
+  display:flex;
+  flex-direction:column;
+  border-right:1px solid #999;
+  margin-top:15px;
+  border-radius:10px;
+}
+
+.orders-list{
+  flex:1;
+  overflow:auto;
+  padding:10px;
+}
+
+.order-item{
+  display:flex;
+  justify-content:space-between;
+  padding:8px;
+  background:#f7f7f7;
+  border-radius:6px;
+  margin-bottom:5px;
+}
+
+.total-box{
+  background:#6a1bb1;
+  color:#fff;
+  padding:12px;
+  font-size:20px;
+  display:flex;
+  justify-content:space-between;
+}
+
+.discount-panel{
+  width:73%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:18px;
+}
+
+.title{
+  font-size:22px;
+  font-weight:bold;
+}
+
+/* أزرار النسبة / المبلغ */
+.big-buttons{
+  display:flex;
+  gap:20px;
+}
+
+.mode-btn{
+  width:180px;
+  height:65px;
+  font-size:20px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  background:#eee;
+}
+
+.mode-btn.active{
+  background:#6a1bb1;
+  color:#fff;
+}
+
+/* شاشة الرقم */
+.value-box{
+  width:360px;
+  height:60px;
+  font-size:28px;
+  text-align:center;
+  border-radius:10px;
+  border:2px solid #6a1bb1;
+}
+
+/* الكيباد */
+.keypad{
+  display:grid;
+  grid-template-columns:repeat(3,90px);
+  gap:10px;
+}
+
+.key{
+  height:60px;
+  font-size:22px;
+  border:none;
+  border-radius:10px;
+  background:#fff;
+  box-shadow:0 2px 4px rgba(0,0,0,.2);
+  cursor:pointer;
+}
+
+.clear{
+  background:#ff3333;
+  color:#fff;
+}
+
+.apply-btn{
+  width:320px;
+  height:60px;
+  font-size:22px;
+  border:none;
+  border-radius:12px;
+  background: #6a1bb1;
+  color:#fff;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- لوحة الطلبات -->
+<div class="orders-panel">
+  <div class="orders-list" id="orders"></div>
+  <div class="total-box">
+    <div>الإجمالي</div>
+    <div id="total">0</div>
+  </div>
+</div>
+
+<!-- لوحة الخصم -->
+<div class="discount-panel">
+  <div class="title" id="discountTitle"></div>
+
+  <div class="big-buttons">
+    <button class="mode-btn active" id="percentBtn" onclick="setMode('percent')">نسبة %</button>
+    <button class="mode-btn" id="amountBtn" onclick="setMode('amount')">مبلغ</button>
+  </div>
+
+  <input class="value-box" id="value" readonly placeholder="0">
+
+  <div class="keypad">
+    <button class="key" onclick="addNum(7)">7</button>
+    <button class="key" onclick="addNum(8)">8</button>
+    <button class="key" onclick="addNum(9)">9</button>
+    <button class="key" onclick="addNum(4)">4</button>
+    <button class="key" onclick="addNum(5)">5</button>
+    <button class="key" onclick="addNum(6)">6</button>
+    <button class="key" onclick="addNum(1)">1</button>
+    <button class="key" onclick="addNum(2)">2</button>
+    <button class="key" onclick="addNum(3)">3</button>
+    <button class="key clear" onclick="clearVal()">مسح</button>
+    <button class="key" onclick="addNum(0)">0</button>
+    <button class="key" onclick="addDot()">.</button>
+  </div>
+
+  <button class="apply-btn" onclick="applyDiscount()">تطبيق الخصم</button>
+</div>
+
+<script>
+// ===== بيانات الطاولة =====
+let tableNumber=new URLSearchParams(window.location.search).get("table")
+
+let allOrders=JSON.parse(localStorage.getItem("tableOrders"))||{}
+let order=allOrders[tableNumber]||{}
+
+let selectedItem=localStorage.getItem("discountItem") // ممكن يبقى null
+let mode="percent"
+let totalBox=0
+
+// ===== عرض الطلبات =====
+function renderOrders(){
+  let box=document.getElementById("orders")
+  box.innerHTML=""
+  totalBox=0
+
+  for(let n in order){
+    let item=order[n]
+    let sum=item.qty*item.price
+    totalBox+=sum
+
+    box.innerHTML+=`
+      <div class="order-item">
+        <div>${item.qty} × ${n}</div>
+        <div>${sum.toFixed(2)}</div>
+      </div>
+    `
+  }
+
+  document.getElementById("total").innerText=totalBox.toFixed(2)
+}
+
+// ===== عنوان الصفحة =====
+if(selectedItem){
+  discountTitle.innerText="خصم على الصنف: "+selectedItem
+}else{
+  discountTitle.innerText="خصم على الفاتورة بالكامل"
+}
+
+// ===== اختيار نوع الخصم =====
+function setMode(m){
+  mode=m
+  percentBtn.classList.remove("active")
+  amountBtn.classList.remove("active")
+  if(m==="percent") percentBtn.classList.add("active")
+  else amountBtn.classList.add("active")
+}
+
+// ===== لوحة الأرقام =====
+function addNum(n){ value.value+=n }
+function addDot(){ if(!value.value.includes(".")) value.value+="." }
+function clearVal(){ value.value="" }
+
+// ===== تطبيق الخصم =====
+function applyDiscount(){
+  let val=parseFloat(value.value)
+  if(!val) return
+
+  // ✅ خصم على صنف محدد
+  if(selectedItem && order[selectedItem]){
+    let item=order[selectedItem]
+    let itemTotal=item.qty*item.price
+    let discount = mode==="percent" ? itemTotal*(val/100) : val
+    let newTotal=itemTotal-discount
+    item.price=newTotal/item.qty
+  }
+  // ✅ خصم على الفاتورة كلها
+  else{
+    let discount = mode==="percent" ? totalBox*(val/100) : val
+    let factor=(totalBox-discount)/totalBox
+    for(let n in order){
+      order[n].price*=factor
+    }
+  }
+
+  allOrders[tableNumber]=order
+  localStorage.setItem("tableOrders",JSON.stringify(allOrders))
+  localStorage.removeItem("discountItem")
+
+  window.location.href="menu.html?table="+tableNumber
+}
+
+renderOrders()
+</script>
+
+</body>
+</html>

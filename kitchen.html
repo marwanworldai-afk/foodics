@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Kitchen</title>
+<link rel="icon" href="food.png">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Great+Vibes&family=Vazirmatn:wght@100..900&display=swap" rel="stylesheet">
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+direction:rtl;
+background:#111;
+color:white;
+}
+
+
+*{
+    font-family: "Vazirmatn", sans-serif;
+
+}
+
+/* الهيدر */
+.header{
+background:#000;
+padding:15px;
+text-align:center;
+font-size:22px;
+font-weight:bold;
+}
+
+/* الجدول */
+table{
+width:100%;
+border-collapse:collapse;
+table-layout:fixed;
+}
+
+/* العناوين */
+th{
+background:#222;
+padding:12px;
+border:1px solid #333;
+font-size:18px;
+text-align:center;
+}
+
+/* الخلايا */
+td{
+padding:12px;
+border:1px solid #333;
+text-align:center;
+vertical-align:middle;
+}
+
+/* عمود الأوردر */
+.items{
+text-align:right;
+line-height:1.6;
+}
+
+/* زرار تم */
+.done-btn{
+padding:6px 14px;
+border:none;
+background:#00c853;
+color:white;
+border-radius:6px;
+cursor:pointer;
+font-size:15px;
+}
+
+/* الوقت */
+.timer{
+font-size:16px;
+color:#ccc;
+}
+
+/* الملاحظات */
+.note{
+font-size:12px;
+color:#aaa;
+}
+</style>
+
+</head>
+
+<body>
+
+<table>
+
+<thead>
+<tr>
+<th style="width:10%">الترابيزة</th>
+<th style="width:50%">الأوردر</th>
+<th style="width:20%">الوقت</th>
+<th style="width:20%">تم</th>
+</tr>
+</thead>
+
+<tbody id="kitchen"></tbody>
+
+</table>
+
+<script>
+
+function renderKitchen(){
+
+let data = JSON.parse(localStorage.getItem("kitchenOrders")) || {}
+
+let box = document.getElementById("kitchen")
+box.innerHTML=""
+
+for(let table in data){
+
+let order = data[table]
+
+let itemsHTML=""
+
+for(let n in order.items){
+
+let item = order.items[n]
+
+itemsHTML += `
+<div>
+${item.qty} × ${n}
+${item.note ? `<div class="note">📝 ${item.note}</div>` : ``}
+</div>
+`
+}
+
+/* 🔥 إصلاح الوقت لو بايظ */
+if(!order.time || isNaN(order.time)){
+order.time = Date.now()
+
+let fix = JSON.parse(localStorage.getItem("kitchenOrders")) || {}
+fix[table].time = order.time
+localStorage.setItem("kitchenOrders", JSON.stringify(fix))
+}
+
+/* الوقت */
+let seconds = Math.floor((Date.now() - order.time)/1000)
+let minutes = Math.floor(seconds/60)
+seconds = seconds % 60
+
+let timeText = minutes + ":" + (seconds<10?"0":"") + seconds
+
+box.innerHTML += `
+<tr>
+
+<td>${table}</td>
+
+<td class="items">
+${itemsHTML}
+</td>
+
+<td class="timer">
+${timeText}
+</td>
+
+<td>
+<button class="done-btn" onclick="done('${table}')">
+تم
+</button>
+</td>
+
+</tr>
+`
+}
+
+}
+
+/* زرار تم */
+function done(table){
+
+let data = JSON.parse(localStorage.getItem("kitchenOrders")) || {}
+
+delete data[table]
+
+localStorage.setItem("kitchenOrders", JSON.stringify(data))
+
+renderKitchen()
+}
+
+/* تحديث كل ثانية */
+setInterval(renderKitchen,1000)
+
+renderKitchen()
+
+</script>
+
+</body>
+</html>

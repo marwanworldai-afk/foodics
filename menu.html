@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>POS</title>
+<link rel="icon" href="food.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Great+Vibes&family=Vazirmatn:wght@100..900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+direction:rtl;
+background:#d8d8d8;
+display:flex;
+height:100vh;
+overflow:hidden;
+font-family: "Vazirmatn", sans-serif;
+
+}
+
+
+*{
+    font-family: "Vazirmatn", sans-serif;
+
+}
+
+/* Orders Panel */
+.orders-panel{
+width:27%;
+background:white;
+display:flex;
+flex-direction:column;
+border-right:1px solid #999;
+border-radius:10px;
+margin:10px;
+overflow:hidden;
+font-family: "Vazirmatn", sans-serif;
+
+}
+
+.orders-list{
+flex:1;
+overflow:auto;
+padding:10px;
+font-family: "Vazirmatn", sans-serif;
+
+}
+
+.order-item{
+background:#cfcfcf;
+border-radius:6px;
+margin-bottom:6px;
+padding:14px;
+cursor:pointer;
+border-right:6px solid #ffc107;
+font-family: "Vazirmatn", sans-serif;
+
+}
+.order-item.sent{border-right:6px solid #00c853;}
+.order-item.selected{background:#ffe082;}
+.order-top{display:flex;justify-content:space-between;}
+.order-note{font-size:13px;color:#444;margin-top:4px;}
+
+/* Total */
+.total-box{
+background:#6a1bb1;
+color:white;
+padding:12px;
+font-size:20px;
+display:flex;
+justify-content:space-between;
+cursor:pointer;
+font-family: "Vazirmatn", sans-serif;
+
+}
+
+/* Menu Panel */
+.menu-panel{
+width:73%;
+display:flex;
+flex-direction:column;
+padding:10px;
+overflow:hidden;
+font-family: "Vazirmatn", sans-serif;
+
+}
+
+.top-info{
+display:flex;
+justify-content:space-between;
+margin-bottom:10px;
+}
+
+.top-buttons{
+display:flex;
+gap:10px;
+margin-bottom:8px;
+
+}
+
+.top-buttons button{
+    font-family: "Vazirmatn", sans-serif;
+flex:1;
+background:#6a1bb1;
+color:white;
+border:none;
+padding:8px;
+border-radius:8px;
+display:flex;
+flex-direction:column;
+align-items:center;
+cursor:pointer;
+font-size:14px;
+font-family: "Vazirmatn", sans-serif;
+
+}
+
+.top-buttons button .material-icons{
+font-size:24px;
+margin-bottom:4px;
+}
+
+/* Search */
+.search-box{
+background:white;
+padding:8px;
+border-radius:8px;
+display:flex;
+gap:6px;
+margin-bottom:8px;
+font-family: "Vazirmatn", sans-serif;
+
+}
+.search-box input{
+border:none;
+outline:none;
+width:100%;
+}
+
+/* 🔥 Grid (اتعدلت) */
+.grid{
+flex:1;
+overflow:auto;
+display:grid;
+grid-template-columns:repeat(6,1fr);
+gap:5px; /* كان 10 بقى 5 */
+align-content:start; /* يخلي الصفوف لازقة فوق */
+font-family: "Vazirmatn", sans-serif;
+
+}
+
+.card{
+background:white;
+height:85px; /* قللنا الطول شوية */
+display:flex;
+flex-direction:column;
+align-items:center;
+cursor:pointer;
+box-shadow:0 1px 3px rgba(0,0,0,0.1);
+overflow:hidden;
+font-family: "Vazirmatn", sans-serif;
+
+}
+
+.card img{
+width:100%;
+height:55px;
+object-fit:cover;
+}
+
+.card-name{
+text-align:center;
+font-size:13px;
+padding:2px;
+}
+
+.line{
+height:2px;
+background:#6a1bb1;
+width:100%;
+margin-top:auto;
+font-family: "Vazirmatn", sans-serif;
+
+}
+
+/* Bottom */
+.bottom-bar{
+background:white;
+padding:10px;
+display:flex;
+justify-content:space-around;
+border-top:1px solid #6a1bb1;
+}
+
+.bottom-bar button{
+border:none;
+background:none;
+font-size:16px;
+cursor:pointer;
+}
+
+/* Toast */
+.toast{
+position:fixed;
+top:-100px;
+left:0;
+width:100%;
+text-align:center;
+background:rgba(0,200,83,0.9);
+color:white;
+padding:15px;
+font-size:18px;
+transition:0.4s;
+z-index:9999;
+font-family: "Vazirmatn", sans-serif;
+
+}
+.toast.show{top:0}
+
+/* Modal */
+.modal{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.5);
+display:none;
+justify-content:center;
+align-items:center;
+z-index:10000;
+font-family: "Vazirmatn", sans-serif;
+
+}
+
+.modal-box{
+background:white;
+padding:20px;
+border-radius:10px;
+width:300px;
+text-align:center;
+font-family: "Vazirmatn", sans-serif;
+
+}
+
+.modal-box textarea{
+width:100%;
+height:80px;
+margin-bottom:10px;
+resize:none;
+}
+
+.modal-buttons{
+display:flex;
+gap:10px;
+}
+
+.modal-buttons button{
+flex:1;
+padding:10px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+font-family: "Vazirmatn", sans-serif;
+
+}
+
+.btn-ok{background:#00c853;color:white;}
+.btn-cancel{background:#ccc;}
+</style>
+</head>
+
+<body>
+
+<div id="toast" class="toast">✔ تم</div>
+
+<div id="noteModal" class="modal">
+<div class="modal-box">
+<textarea id="noteInput" placeholder="اكتب ملاحظة..."></textarea>
+<div class="modal-buttons">
+<button class="btn-ok" onclick="saveNote()">تم</button>
+<button class="btn-cancel" onclick="closeModal()">إلغاء</button>
+</div>
+</div>
+</div>
+
+<div class="orders-panel">
+<div class="orders-list" id="orders"></div>
+
+<div class="total-box" onclick="goPayment()">
+<div>الإجمالي</div>
+<div id="total">0.00</div>
+</div>
+</div>
+
+<div class="menu-panel">
+
+<div class="top-info">
+<div id="clock"></div>
+<div id="tableNumber"></div>
+</div>
+
+<div class="top-buttons">
+<button onclick="printOrder()"><span class="material-icons">print</span>طباعة</button>
+<button onclick="sendToKitchen()"><span class="material-icons">restaurant</span>مطبخ</button>
+<button onclick="deleteOrder()"><span class="material-icons">delete</span>حذف</button>
+<button onclick="openNotes()"><span class="material-icons">note</span>ملاحظات</button>
+<button onclick="showToast('قريباً')"><span class="material-icons">local_offer</span>وسوم</button>
+<button onclick="openDiscount()"><span class="material-icons">percent</span>رسوم</button>
+<button onclick="showToast('المزيد قريباً')"><span class="material-icons">more_horiz</span>المزيد</button>
+</div>
+
+<div class="search-box">
+<input id="searchInput" placeholder="بحث" oninput="searchItem()">
+</div>
+
+<div class="grid" id="menu"></div>
+
+<div class="bottom-bar">
+<button onclick="goHome()"> الرئيسية</button>
+<button onclick="goOrders()"> الطلبات</button>
+<button onclick="goTables()"> الطاولات</button>
+<button onclick="window.location.href='menu-admin.html'">⚙️ إدارة المنيو</button>
+</div>
+
+</div>
+
+<script>
+
+/* 🔥 صورة افتراضية */
+let defaultImg = "logo.jpg"
+
+/* Toast */
+function showToast(msg="تم"){
+let t=document.getElementById("toast")
+t.innerText="✔ "+msg
+t.classList.add("show")
+setTimeout(()=>t.classList.remove("show"),2000)
+}
+
+/* Modal */
+function openNotes(){
+if(!selectedItem){
+showToast("اختار عنصر الأول")
+return
+}
+document.getElementById("noteModal").style.display="flex"
+document.getElementById("noteInput").value=order[selectedItem].note || ""
+}
+
+function closeModal(){
+document.getElementById("noteModal").style.display="none"
+}
+
+function saveNote(){
+let text=document.getElementById("noteInput").value
+order[selectedItem].note=text
+
+allOrders[tableNumber]=order
+localStorage.setItem("tableOrders",JSON.stringify(allOrders))
+
+closeModal()
+render()
+showToast("تم حفظ الملاحظة")
+}
+
+/* Table */
+let tableNumber=new URLSearchParams(window.location.search).get("table")
+document.getElementById("tableNumber").innerText="الطاولة "+tableNumber
+
+/* Clock */
+setInterval(()=>{
+document.getElementById("clock").innerText=new Date().toLocaleTimeString()
+},1000)
+
+/* Data */
+let allOrders=JSON.parse(localStorage.getItem("tableOrders"))||{}
+let order=allOrders[tableNumber]||{}
+let selectedItem=null
+
+let categories=JSON.parse(localStorage.getItem("categories"))||[]
+let products=JSON.parse(localStorage.getItem("products"))||{}
+let categoryImages=JSON.parse(localStorage.getItem("categoryImages"))||{}
+
+/* Categories */
+function showCategories(){
+let menu=document.getElementById("menu")
+menu.innerHTML=""
+
+categories.forEach(c=>{
+let img = categoryImages[c] || defaultImg
+
+menu.innerHTML+=`
+<div class="card" onclick="showItems('${c}')">
+<img src="${img}">
+<div class="card-name">${c}</div>
+<div class="line"></div>
+</div>`
+})
+}
+
+/* Items */
+function showItems(cat){
+let menu=document.getElementById("menu")
+menu.innerHTML=""
+let items=products[cat]||[]
+
+items.forEach(p=>{
+let img = p.img && p.img !== "" ? p.img : defaultImg
+
+menu.innerHTML+=`
+<div class="card" onclick="addOrder('${p.name}',${p.price})">
+<img src="${img}">
+<div class="card-name">${p.name}</div>
+<div class="line"></div>
+</div>`
+})
+
+menu.innerHTML+=`
+<div class="card" onclick="showCategories()">
+<span class="material-icons" style="font-size:40px;margin-top:20px;">arrow_back</span>
+</div>`
+}
+
+/* Search */
+function searchItem(){
+let text=document.getElementById("searchInput").value.toLowerCase()
+let menu=document.getElementById("menu")
+menu.innerHTML=""
+
+for(let cat in products){
+products[cat].forEach(p=>{
+if(p.name.toLowerCase().includes(text)){
+let img = p.img && p.img !== "" ? p.img : defaultImg
+
+menu.innerHTML+=`
+<div class="card" onclick="addOrder('${p.name}',${p.price})">
+<img src="${img}">
+<div class="card-name">${p.name}</div>
+<div class="line"></div>
+</div>`
+}
+})
+}
+}
+
+/* Add */
+function addOrder(name,price){
+let status=JSON.parse(localStorage.getItem("tablesStatus"))||{}
+status[tableNumber]="busy"
+localStorage.setItem("tablesStatus",JSON.stringify(status))
+
+if(!order[name]) order[name]={price,qty:1,note:"",sentQty:0}
+else order[name].qty++
+
+allOrders[tableNumber]=order
+localStorage.setItem("tableOrders",JSON.stringify(allOrders))
+render()
+}
+
+/* Render */
+function render(){
+let box=document.getElementById("orders")
+box.innerHTML=""
+let total=0
+
+for(let n in order){
+let item=order[n]
+let sum=item.qty*item.price
+total+=sum
+
+let cls="order-item"
+if(item.sentQty===item.qty) cls+=" sent"
+if(selectedItem===n) cls+=" selected"
+
+box.innerHTML+=`
+<div class="${cls}" onclick="selectItem('${n}')">
+<div class="order-top">
+<div>${item.qty} × ${n}</div>
+<div>${sum.toFixed(2)}</div>
+</div>
+${item.note?`<div class="order-note">${item.note}</div>`:""}
+</div>`
+}
+
+document.getElementById("total").innerText=total.toFixed(2)
+}
+
+/* Select */
+function selectItem(n){
+selectedItem=selectedItem===n?null:n
+render()
+}
+
+/* Delete */
+function deleteOrder(){
+if(selectedItem){
+delete order[selectedItem]
+selectedItem=null
+}else{
+order={}
+}
+
+if(Object.keys(order).length===0){
+let status=JSON.parse(localStorage.getItem("tablesStatus"))||{}
+status[tableNumber]="free"
+localStorage.setItem("tablesStatus",JSON.stringify(status))
+}
+
+allOrders[tableNumber]=order
+localStorage.setItem("tableOrders",JSON.stringify(allOrders))
+
+showToast("تم الحذف")
+render()
+}
+
+/* Kitchen */
+function sendToKitchen(){
+let kitchen = JSON.parse(localStorage.getItem("kitchenOrders")) || {}
+let sendItems = {}
+
+for(let n in order){
+let item = order[n]
+let diff = item.qty - (item.sentQty || 0)
+if(diff > 0){
+sendItems[n] = {qty:diff, note:item.note}
+item.sentQty = item.qty
+}
+}
+
+if(Object.keys(sendItems).length === 0){
+showToast("مفيش جديد")
+return
+}
+
+if(!kitchen[tableNumber]){
+kitchen[tableNumber] = {items:{}, time: Date.now()}
+}else{
+kitchen[tableNumber].time = Date.now()
+}
+
+for(let n in sendItems){
+if(!kitchen[tableNumber].items[n]){
+kitchen[tableNumber].items[n] = sendItems[n]
+}else{
+kitchen[tableNumber].items[n].qty += sendItems[n].qty
+}
+}
+
+localStorage.setItem("kitchenOrders", JSON.stringify(kitchen))
+localStorage.setItem("tableOrders", JSON.stringify(allOrders))
+
+showToast("تم الإرسال")
+render()
+}
+
+/* Discount */
+function openDiscount(){
+window.location.href="discount.html?table="+tableNumber
+}
+
+/* Nav */
+function goTables(){window.location.href="tables.html"}
+function goOrders(){window.location.href="user-check.html"}
+function goHome(){window.location.href="index.html"}
+
+/* Start */
+render()
+showCategories()
+
+
+/* 🔥 Payment */
+function goPayment(){
+
+if(!tableNumber){
+showToast("مفيش طاولة")
+return
+}
+
+if(Object.keys(order).length === 0){
+showToast("مفيش أوردر")
+return
+}
+
+/* يوديك لصفحة الدفع */
+window.location.href = "payment.html?table=" + tableNumber
+
+}
+
+</script>
+
+</body>
+</html>

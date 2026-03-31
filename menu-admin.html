@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>إدارة المنيو</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Great+Vibes&family=Vazirmatn:wght@100..900&display=swap" rel="stylesheet">
+
+
+<style>
+body{
+font-family:Arial;
+background:#f2f2f2;
+direction:rtl;
+margin:0;
+padding:20px;
+}
+
+
+*{
+    font-family: "Vazirmatn", sans-serif;
+
+}
+
+.panel{
+background:white;
+padding:15px;
+border-radius:10px;
+margin-bottom:20px;
+}
+
+input, select{
+width:100%;
+padding:10px;
+margin:6px 0;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+button{
+padding:8px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+margin-top:5px;
+}
+
+.add-btn{ background:#6a1bb1; color:white; width:100%; }
+.delete-btn{ background:#e53935; color:white; }
+.edit-btn{ background:#2196f3; color:white; }
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+gap:12px;
+}
+
+.card{
+background:white;
+padding:10px;
+border-radius:8px;
+text-align:center;
+}
+
+.card img{
+width:70px;
+height:70px;
+object-fit:cover;
+border-radius:6px;
+}
+
+.row{
+display:flex;
+gap:5px;
+justify-content:center;
+margin-top:8px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>إدارة المنيو</h2>
+
+<!-- إضافة قسم -->
+<div class="panel">
+<h3>إضافة قسم</h3>
+<input id="newCat" placeholder="اسم القسم">
+<input type="file" accept="image/*" onchange="loadCatImage(event)">
+<img id="catPreview" style="width:70px;display:none;">
+<button class="add-btn" onclick="addCategory()">إضافة قسم</button>
+</div>
+
+<!-- إضافة صنف -->
+<div class="panel">
+<h3>إضافة صنف</h3>
+
+<select id="catSelect"></select>
+
+<input id="name" placeholder="اسم الصنف">
+<input id="price" type="text" inputmode="decimal" placeholder="السعر (94.35)">
+
+<input type="file" accept="image/*" onchange="loadItemImage(event)">
+<img id="preview" style="width:70px;display:none;">
+
+<button class="add-btn" onclick="addProduct()">إضافة الصنف</button>
+</div>
+
+<!-- الأقسام -->
+<div class="panel">
+<h3>الأقسام</h3>
+<div class="grid" id="cats"></div>
+</div>
+
+<!-- الأصناف -->
+<div class="panel">
+<h3>الأصناف</h3>
+<div class="grid" id="items"></div>
+</div>
+
+<!-- غير الجزء ده بس في السكريبت -->
+
+<script>
+
+    let catImage=""
+    let itemImage=""
+    
+    /* تحميل صور */
+    function loadCatImage(e){
+    let file=e.target.files[0]
+    let reader=new FileReader()
+    reader.onload=()=>{
+    catImage=reader.result
+    catPreview.src=catImage
+    catPreview.style.display="block"
+    }
+    if(file) reader.readAsDataURL(file)
+    }
+    
+    function loadItemImage(e){
+    let file=e.target.files[0]
+    let reader=new FileReader()
+    reader.onload=()=>{
+    itemImage=reader.result
+    preview.src=itemImage
+    preview.style.display="block"
+    }
+    if(file) reader.readAsDataURL(file)
+    }
+    
+    /* 🔥 الاسم اتغير هنا */
+    let categories=JSON.parse(localStorage.getItem("categories"))||[]
+    let products=JSON.parse(localStorage.getItem("products"))||{}
+    let categoryImages=JSON.parse(localStorage.getItem("categoryImages"))||{}
+    
+    /* تحديث القائمة */
+    function refreshCategories(){
+    catSelect.innerHTML=""
+    categories.forEach(c=>{
+    catSelect.innerHTML+=`<option>${c}</option>`
+    })
+    }
+    
+    /* إضافة قسم */
+    function addCategory(){
+    let name=newCat.value.trim()
+    
+    if(!name) return alert("اكتب اسم القسم")
+    
+    if(!categories.includes(name)){
+    categories.push(name)
+    products[name]=[]
+    
+    /* 🔥 خليه فاضي لو مفيش صورة */
+    categoryImages[name]=catImage || ""
+    }
+    
+    localStorage.setItem("categories",JSON.stringify(categories))
+    localStorage.setItem("products",JSON.stringify(products))
+    localStorage.setItem("categoryImages",JSON.stringify(categoryImages))
+    
+    newCat.value=""
+    catPreview.style.display="none"
+    catImage=""
+    
+    refreshCategories()
+    renderCats()
+    renderItems()
+    }
+    
+    /* تعديل قسم */
+    function editCategory(cat){
+    
+    let newName=prompt("اسم جديد",cat)
+    if(!newName) return
+    
+    categoryImages[newName]=categoryImages[cat]
+    products[newName]=products[cat]
+    
+    delete categoryImages[cat]
+    delete products[cat]
+    
+    categories=categories.map(c=>c===cat?newName:c)
+    
+    localStorage.setItem("categories",JSON.stringify(categories))
+    localStorage.setItem("products",JSON.stringify(products))
+    localStorage.setItem("categoryImages",JSON.stringify(categoryImages))
+    
+    refreshCategories()
+    renderCats()
+    renderItems()
+    }
+    
+    /* حذف قسم */
+    function deleteCategory(cat){
+    if(!confirm("حذف القسم وكل الأصناف؟")) return
+    
+    delete products[cat]
+    delete categoryImages[cat]
+    
+    categories=categories.filter(c=>c!==cat)
+    
+    localStorage.setItem("categories",JSON.stringify(categories))
+    localStorage.setItem("products",JSON.stringify(products))
+    localStorage.setItem("categoryImages",JSON.stringify(categoryImages))
+    
+    refreshCategories()
+    renderCats()
+    renderItems()
+    }
+    
+    /* إضافة صنف */
+    function addProduct(){
+    
+    let cat=catSelect.value
+    let name=document.getElementById("name").value.trim()
+    let price=parseFloat(document.getElementById("price").value)
+    
+    if(!name || isNaN(price)) return alert("اكتب البيانات صح")
+    
+    products[cat].push({
+    name:name,
+    price:price,
+    img:itemImage || "" /* 🔥 مهم */
+    })
+    
+    localStorage.setItem("products",JSON.stringify(products))
+    
+    alert("تمت الإضافة")
+    
+    document.getElementById("name").value=""
+    document.getElementById("price").value=""
+    preview.style.display="none"
+    itemImage=""
+    
+    renderItems()
+    }
+    
+    /* عرض الأقسام */
+    function renderCats(){
+    cats.innerHTML=""
+    categories.forEach(c=>{
+    let img = categoryImages[c] && categoryImages[c] !== "" ? categoryImages[c] : "logo.jpg"
+    
+    cats.innerHTML+=`
+    <div class="card">
+    <img src="${img}">
+    <div>${c}</div>
+    
+    <div class="row">
+    <button class="edit-btn" onclick="editCategory('${c}')">تعديل</button>
+    <button class="delete-btn" onclick="deleteCategory('${c}')">حذف</button>
+    </div>
+    
+    </div>`
+    })
+    }
+    
+    /* عرض الأصناف */
+    function renderItems(){
+    items.innerHTML=""
+    
+    for(let cat in products){
+    products[cat].forEach((p,i)=>{
+    
+    let img = p.img && p.img !== "" ? p.img : "logo.jpg"
+    
+    items.innerHTML+=`
+    <div class="card">
+    <img src="${img}">
+    <div><b>${p.name}</b></div>
+    <div>${p.price} ج</div>
+    <div>${cat}</div>
+    
+    <div class="row">
+    <button class="edit-btn" onclick="editItem('${cat}',${i})">تعديل</button>
+    <button class="delete-btn" onclick="deleteItem('${cat}',${i})">حذف</button>
+    </div>
+    
+    </div>`
+    })
+    }
+    }
+    
+    /* تشغيل */
+    refreshCategories()
+    renderCats()
+    renderItems()
+    
+    </script>
+
+</body>
+</html>

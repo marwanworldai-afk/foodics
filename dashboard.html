@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>لوحة الموظف</title>
+<link rel="icon" href="food.png">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Great+Vibes&family=Vazirmatn:wght@100..900&display=swap" rel="stylesheet">
+
+
+
+<style>
+
+body{
+font-family: Arial;
+background:#f2f2f2;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+margin:0;
+font-family: "Vazirmatn", sans-serif;
+
+}
+
+.container{
+text-align:center;
+background:#f2f2f2;
+padding:40px;
+border-radius:12px;
+box-shadow:0 5px 20px #8a00b4;
+width:320px;
+font-family: "Vazirmatn", sans-serif;
+
+}
+
+h2{
+margin-bottom:30px;
+font-size:24px;
+font-family: "Vazirmatn", sans-serif;
+
+}
+
+*{
+    font-family: "Vazirmatn", sans-serif;
+
+}
+
+button{
+width:70%;
+height:65px;
+margin:10px 0;
+font-size:24px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+box-shadow:0 3px 10px rgba(0,0,0,0.15);
+}
+
+.out{
+background:#ffffff;
+color:rgb(0, 0, 0);
+}
+
+button :hover {
+    background-color: #8a00b4;
+    color: aqua;
+}
+
+.account{
+background:#ffffff;
+color:rgb(0, 0, 0);
+}
+
+.logout{
+background:#ffffff;
+color:rgb(0, 0, 0);
+margin-top:45px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2 id="welcome"></h2>
+
+<button class="out" onclick="clockOut()">تسجيل إنصراف</button>
+
+<button class="account" onclick="openAccounting()">الدخول للمحاسبة</button>
+
+<button class="logout" onclick="logout()">خروج</button>
+
+</div>
+
+<script>
+
+let name = localStorage.getItem("username");
+
+document.getElementById("welcome").innerText = "مرحبا ," + name;
+
+function logout(){
+window.location.href = "index.html";
+}
+
+function openAccounting(){
+window.location.href = "tables.html";
+}
+
+function clockOut(){
+alert("تم تسجيل الإنصراف");
+}
+
+</script>
+
+</body>
+</html>

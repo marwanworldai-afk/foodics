@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>الطاولات</title>
+<link rel="icon" href="food.png">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Great+Vibes&family=Vazirmatn:wght@100..900&display=swap" rel="stylesheet">
+
+
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#f5f5f5;
+}
+
+
+*{
+    font-family: "Vazirmatn", sans-serif;
+
+}
+
+/* الشريط العلوي */
+
+.topbar{
+display:flex;
+justify-content:space-between;
+padding:15px;
+}
+
+.back{
+background:#7a3cff;
+color:white;
+border:none;
+font-size:20px;
+padding:10px 20px;
+border-radius:8px;
+cursor:pointer;
+}
+
+.right button{
+padding:10px 20px;
+margin-left:10px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+color:#7a3cff;
+font-size:20px;
+}
+
+#reserveBtn.active{
+background:#ffd54f;
+color:#ffffff;
+}
+
+/* منطقة الطاولات */
+
+.tables{
+position:relative;
+height:85vh;
+}
+
+/* شكل الطاولة */
+
+.table{
+position:absolute;
+width:100px;
+height:70px;
+background:#c8f7c5;
+border:3px solid green;
+border-radius:10px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-weight:bold;
+cursor:pointer;
+}
+
+/* طاولة محجوزة */
+
+.reserved{
+background:#fff3a0;
+border-color:#d4a200;
+}
+
+/* طاولة فيها أوردر */
+
+.busy{
+background:#ff8a80;
+border-color:red;
+}
+
+/* زر الحفظ */
+
+#confirmEdit{
+position:fixed;
+bottom:20px;
+right:20px;
+background:#4CAF50;
+color:white;
+border:none;
+padding:12px 20px;
+border-radius:8px;
+display:none;
+cursor:pointer;
+}
+
+/* نافذة الحجز */
+
+.popup{
+position:fixed;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 0 15px rgba(0,0,0,0.3);
+display:none;
+text-align:center;
+}
+
+.counter{
+display:flex;
+justify-content:center;
+align-items:center;
+margin:10px 0;
+}
+
+.counter button{
+width:30px;
+height:30px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+
+<button class="back" onclick="goBack()">رجوع</button>
+
+<div class="right">
+<button id="reserveBtn" onclick="toggleReserve()">الحجوزات</button>
+<button onclick="toggleEdit()">تعديل</button>
+</div>
+
+</div>
+
+<div class="tables" id="tables"></div>
+
+<button id="confirmEdit" onclick="savePositions()">موافق</button>
+
+<div class="popup" id="reserveBox">
+
+<h3>حجز الطاولة</h3>
+
+<div class="counter">
+<button onclick="changePeople(-1)">-</button>
+<span id="people">1</span>
+<button onclick="changePeople(1)">+</button>
+</div>
+
+<input type="time" id="time">
+
+<br><br>
+
+<button onclick="confirmReserve()">حجز</button>
+
+</div>
+
+<script>
+
+let editMode=false
+let reserveMode=false
+let selectedTable=null
+let people=1
+
+let container=document.getElementById("tables")
+
+let savedPositions=JSON.parse(localStorage.getItem("tablesPositions"))||{}
+let savedStatus=JSON.parse(localStorage.getItem("tablesStatus"))||{}
+
+for(let i=1;i<=20;i++){
+
+let table=document.createElement("div")
+table.className="table"
+table.innerText="Table "+i
+table.dataset.id=i
+
+let pos=savedPositions[i]
+
+if(pos){
+table.style.left=pos.x
+table.style.top=pos.y
+}else{
+table.style.left=(60+(i%5)*150)+"px"
+table.style.top=(60+Math.floor(i/5)*120)+"px"
+}
+
+/* تحميل حالة الطاولة */
+
+if(savedStatus[i]=="reserved"){
+table.classList.add("reserved")
+}
+
+if(savedStatus[i]=="busy"){
+table.classList.add("busy")
+}
+
+/* الضغط على الطاولة */
+
+table.onclick=function(){
+
+if(editMode) return
+
+let id=table.dataset.id
+
+if(reserveMode){
+
+selectedTable=table
+document.getElementById("reserveBox").style.display="block"
+
+}else{
+
+window.location.href="menu.html?table="+id
+
+}
+
+}
+
+makeDraggable(table)
+container.appendChild(table)
+
+}
+
+/* رجوع */
+
+function goBack(){
+window.location.href="dashboard.html"
+}
+
+/* وضع الحجز */
+
+function toggleReserve(){
+
+reserveMode=!reserveMode
+
+let btn=document.getElementById("reserveBtn")
+
+if(reserveMode){
+btn.classList.add("active")
+}else{
+btn.classList.remove("active")
+}
+
+}
+
+/* وضع التعديل */
+
+function toggleEdit(){
+
+editMode=!editMode
+
+document.getElementById("confirmEdit").style.display=
+editMode?"block":"none"
+
+}
+
+/* تحريك الطاولات */
+
+function makeDraggable(el){
+
+let shiftX,shiftY
+
+el.onmousedown=function(e){
+
+if(!editMode) return
+
+shiftX=e.clientX-el.getBoundingClientRect().left
+shiftY=e.clientY-el.getBoundingClientRect().top
+
+document.onmousemove=function(e){
+
+el.style.left=e.pageX-shiftX+"px"
+el.style.top=e.pageY-shiftY+"px"
+
+}
+
+document.onmouseup=function(){
+
+document.onmousemove=null
+
+}
+
+}
+
+}
+
+/* حفظ الأماكن */
+
+function savePositions(){
+
+let data={}
+
+document.querySelectorAll(".table").forEach(t=>{
+
+data[t.dataset.id]={
+x:t.style.left,
+y:t.style.top
+}
+
+})
+
+localStorage.setItem("tablesPositions",JSON.stringify(data))
+
+editMode=false
+document.getElementById("confirmEdit").style.display="none"
+
+}
+
+/* عدد الأشخاص */
+
+function changePeople(n){
+
+people+=n
+
+if(people<1) people=1
+
+document.getElementById("people").innerText=people
+
+}
+
+/* تأكيد الحجز */
+
+function confirmReserve(){
+
+if(selectedTable){
+
+selectedTable.classList.remove("busy")
+selectedTable.classList.add("reserved")
+
+let status=JSON.parse(localStorage.getItem("tablesStatus"))||{}
+status[selectedTable.dataset.id]="reserved"
+
+localStorage.setItem("tablesStatus",JSON.stringify(status))
+
+}
+
+document.getElementById("reserveBox").style.display="none"
+
+reserveMode=false
+document.getElementById("reserveBtn").classList.remove("active")
+
+people=1
+document.getElementById("people").innerText=1
+
+}
+
+</script>
+
+</body>
+</html>

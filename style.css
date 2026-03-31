@@ -1,0 +1,79 @@
+body{
+    background:#f2f2f2;
+    font-family:Arial;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    }
+
+    
+*{
+    font-family: "Vazirmatn", sans-serif;
+
+}
+    
+    .login-container{
+    text-align:center;
+    }
+    
+    .logo{
+    letter-spacing:5px;
+    color:#444;
+    }
+    
+    .pin-boxes{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin:20px 0;
+    }
+    
+    .box{
+    width:40px;
+    height:40px;
+    background:white;
+    border-radius:6px;
+    box-shadow:0 2px 5px rgb(140, 0, 255);
+    }
+    
+    .keypad{
+    display:grid;
+    grid-template-columns:repeat(3,80px);
+    gap:10px;
+    justify-content:center;
+    }
+    
+    
+    .keypad button{
+    height:60px;
+    font-size:20px;
+    border:none;
+    border-radius:8px;
+    background:white;
+    box-shadow:0 2px 5px rgba(0,0,0,0.2);
+    cursor:pointer;
+    }
+    
+    .sync{
+    margin-top:20px;
+    width:260px;
+    height:50px;
+    border:none;
+    border-radius:8px;
+    background:#e6e6e6;
+    font-size:16px;
+    }
+
+
+    @keyframes shake {
+        0% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        50% { transform: translateX(5px); }
+        75% { transform: translateX(-5px); }
+        100% { transform: translateX(0); }
+        }
+        
+        .shake{
+        animation: shake 0.4s;
+        }
